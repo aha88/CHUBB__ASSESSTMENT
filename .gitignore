@@ -1,0 +1,92 @@
+# =====================================
+# Java / Spring Boot / Maven
+# =====================================
+
+# Compiled Java files
+*.class
+
+# Maven build output
+target/
+
+# Packaged applications
+*.jar
+*.war
+*.ear
+
+# Maven wrapper
+.mvn/timing.properties
+
+# =====================================
+# Angular / Node.js
+# =====================================
+
+# Dependencies
+node_modules/
+
+# Angular build output
+dist/
+.angular/
+
+# Test coverage
+coverage/
+
+# Temporary files
+.tmp/
+.cache/
+
+# npm logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =====================================
+# IDE Configuration
+# =====================================
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Eclipse / Spring Tool Suite
+.classpath
+.project
+.settings/
+
+# VS Code
+.vscode/
+
+# =====================================
+# Environment / Secrets
+# =====================================
+
+.env
+.env.*
+!.env.example
+
+# Local Spring Boot configuration
+application-local.properties
+application-local.yml
+application-local.yaml
+
+# =====================================
+# Logs
+# =====================================
+
+*.log
+logs/
+
+# =====================================
+# Operating System
+# =====================================
+
+.DS_Store
+Thumbs.db
+
+# =====================================
+# Temporary Files
+# =====================================
+
+*.tmp
+*.bak
+*.swp

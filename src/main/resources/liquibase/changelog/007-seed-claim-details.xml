@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.25.xsd">
+    <changeSet id="007-seed-claim-details" author="claims-system">
+        <insert tableName="claim_notes">
+            <column name="id" valueSequenceNext="note_id_seq"/>
+            <column name="claim_id" valueComputed="(SELECT id FROM claims WHERE claim_number = 'CLM-DEMO-001')"/>
+            <column name="note" value="Initial collision report received; waiting for the repair assessment."/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="claim_notes">
+            <column name="id" valueSequenceNext="note_id_seq"/>
+            <column name="claim_id" valueComputed="(SELECT id FROM claims WHERE claim_number = 'CLM-DEMO-002')"/>
+            <column name="note" value="Adjuster requested photographs of the damaged rooms."/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="claim_notes">
+            <column name="id" valueSequenceNext="note_id_seq"/>
+            <column name="claim_id" valueComputed="(SELECT id FROM claims WHERE claim_number = 'CLM-DEMO-004')"/>
+            <column name="note" value="Medical invoice received and added to the review queue."/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="claim_documents">
+            <column name="id" valueSequenceNext="doc_id_seq"/>
+            <column name="claim_id" valueComputed="(SELECT id FROM claims WHERE claim_number = 'CLM-DEMO-001')"/>
+            <column name="file_name" value="collision-report.txt"/>
+            <column name="uploaded_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="claim_documents">
+            <column name="id" valueSequenceNext="doc_id_seq"/>
+            <column name="claim_id" valueComputed="(SELECT id FROM claims WHERE claim_number = 'CLM-DEMO-002')"/>
+            <column name="file_name" value="repair-estimate.pdf"/>
+            <column name="uploaded_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert tableName="claim_documents">
+            <column name="id" valueSequenceNext="doc_id_seq"/>
+            <column name="claim_id" valueComputed="(SELECT id FROM claims WHERE claim_number = 'CLM-DEMO-004')"/>
+            <column name="file_name" value="medical-invoice.pdf"/>
+            <column name="uploaded_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

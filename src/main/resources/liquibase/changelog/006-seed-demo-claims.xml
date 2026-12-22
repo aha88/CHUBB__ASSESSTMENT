@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.25.xsd">
+    <changeSet id="006-seed-demo-claims" author="claims-system">
+        <insert tableName="claims">
+            <column name="id" valueSequenceNext="claim_id_seq"/>
+            <column name="claim_number" value="CLM-DEMO-001"/>
+            <column name="title" value="Vehicle collision"/>
+            <column name="description" value="Rear-end collision claim awaiting review."/>
+            <column name="status" value="NEW"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="expires_at" valueComputed="DATEADD('DAY', -1, CURRENT_DATE)"/>
+        </insert>
+        <insert tableName="claims">
+            <column name="id" valueSequenceNext="claim_id_seq"/>
+            <column name="claim_number" value="CLM-DEMO-002"/>
+            <column name="title" value="Water damage"/>
+            <column name="description" value="Water damage claim with outstanding documentation."/>
+            <column name="status" value="IN_PROGRESS"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="expires_at" valueComputed="DATEADD('DAY', -7, CURRENT_DATE)"/>
+        </insert>
+        <insert tableName="claims">
+            <column name="id" valueSequenceNext="claim_id_seq"/>
+            <column name="claim_number" value="CLM-DEMO-003"/>
+            <column name="title" value="Theft of equipment"/>
+            <column name="description" value="Equipment theft claim pending final assessment."/>
+            <column name="status" value="NEW"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="expires_at" valueComputed="DATEADD('DAY', -30, CURRENT_DATE)"/>
+        </insert>
+        <insert tableName="claims">
+            <column name="id" valueSequenceNext="claim_id_seq"/>
+            <column name="claim_number" value="CLM-DEMO-004"/>
+            <column name="title" value="Medical expenses"/>
+            <column name="description" value="Medical expense claim submitted for review."/>
+            <column name="status" value="NEW"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="expires_at" valueComputed="DATEADD('DAY', 1, CURRENT_DATE)"/>
+        </insert>
+        <insert tableName="claims">
+            <column name="id" valueSequenceNext="claim_id_seq"/>
+            <column name="claim_number" value="CLM-DEMO-005"/>
+            <column name="title" value="Storm damage"/>
+            <column name="description" value="Storm damage claim with repair estimate attached."/>
+            <column name="status" value="IN_PROGRESS"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="expires_at" valueComputed="DATEADD('DAY', 2, CURRENT_DATE)"/>
+        </insert>
+        <insert tableName="claims">
+            <column name="id" valueSequenceNext="claim_id_seq"/>
+            <column name="claim_number" value="CLM-DEMO-006"/>
+            <column name="title" value="Travel interruption"/>
+            <column name="description" value="Travel interruption claim awaiting receipts."/>
+            <column name="status" value="NEW"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="expires_at" valueComputed="DATEADD('DAY', 3, CURRENT_DATE)"/>
+        </insert>
+        <insert tableName="claims">
+            <column name="id" valueSequenceNext="claim_id_seq"/>
+            <column name="claim_number" value="CLM-DEMO-007"/>
+            <column name="title" value="Property glass damage"/>
+            <column name="description" value="Broken window claim awaiting contractor invoice."/>
+            <column name="status" value="IN_PROGRESS"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="expires_at" valueComputed="DATEADD('DAY', 4, CURRENT_DATE)"/>
+        </insert>
+        <insert tableName="claims">
+            <column name="id" valueSequenceNext="claim_id_seq"/>
+            <column name="claim_number" value="CLM-DEMO-008"/>
+            <column name="title" value="Personal belongings"/>
+            <column name="description" value="Personal belongings claim ready for assessment."/>
+            <column name="status" value="NEW"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="expires_at" valueComputed="DATEADD('DAY', 5, CURRENT_DATE)"/>
+        </insert>
+        <insert tableName="claims">
+            <column name="id" valueSequenceNext="claim_id_seq"/>
+            <column name="claim_number" value="CLM-DEMO-009"/>
+            <column name="title" value="Commercial property"/>
+            <column name="description" value="Commercial property claim with a long coverage period."/>
+            <column name="status" value="IN_PROGRESS"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="expires_at" valueComputed="DATEADD('YEAR', 2, CURRENT_DATE)"/>
+        </insert>
+        <insert tableName="claims">
+            <column name="id" valueSequenceNext="claim_id_seq"/>
+            <column name="claim_number" value="CLM-DEMO-010"/>
+            <column name="title" value="Business interruption"/>
+            <column name="description" value="Business interruption claim with a long coverage period."/>
+            <column name="status" value="NEW"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="expires_at" valueComputed="DATEADD('DAY', 1, DATEADD('YEAR', 2, CURRENT_DATE))"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

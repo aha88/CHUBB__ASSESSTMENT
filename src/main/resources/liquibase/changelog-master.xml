@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.25.xsd">
+
+    <include file="changelog/001-create-users-table.xml" relativeToChangelogFile="true"/>
+    <include file="changelog/002-create-claims-table.xml" relativeToChangelogFile="true"/>
+    <include file="changelog/003-create-claim-documents-table.xml" relativeToChangelogFile="true"/>
+    <include file="changelog/004-create-claim-notes-table.xml" relativeToChangelogFile="true"/>
+    <include file="changelog/005-add-claim-expiry-date.xml" relativeToChangelogFile="true"/>
+    <include file="changelog/006-seed-demo-claims.xml" relativeToChangelogFile="true"/>
+    <include file="changelog/007-seed-claim-details.xml" relativeToChangelogFile="true"/>
+
+</databaseChangeLog>
