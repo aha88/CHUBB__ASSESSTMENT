@@ -30,9 +30,14 @@ public class ClaimService {
     }
 
     public Claim createClaim(Claim claim) {
+        if (claim.getCreatedAt() == null) {
+            claim.setCreatedAt(java.time.LocalDateTime.now());
+        }
+        if (claim.getStatus() == null) {
+            claim.setStatus(Status.NEW);
+        }
         return claimRepository.save(claim);
     }
-
     public Claim updateClaim(Long id, Claim claimDetails) {
         Claim claim = claimRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Claim not found: " + id));

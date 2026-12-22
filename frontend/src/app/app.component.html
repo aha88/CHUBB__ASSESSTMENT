@@ -1,0 +1,191 @@
+<main class="page-shell">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">CLAIMS MANAGEMENT</p>
+      <h1>All Claims Listing</h1>
+      <p class="subtitle">Review claim status and upcoming expiry dates.</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="add-button" (click)="openAddClaim()">+ Add claim</button>
+      <button type="button" class="refresh-button" (click)="loadClaims()">Refresh</button>
+    </div>
+  </header>
+
+  <section class="summary" aria-label="Claim expiry summary">
+    <div class="summary-card expired-card"><span>Expired</span><strong>{{ expiredCount }}</strong></div>
+    <div class="summary-card soon-card"><span>Due within 5 days</span><strong>{{ dueSoonCount }}</strong></div>
+    <div class="summary-card later-card"><span>Long term</span><strong>{{ longTermCount }}</strong></div>
+  </section>
+
+  <p *ngIf="loading" class="message">Loading claims…</p>
+  <p *ngIf="error" class="message error-message">{{ error }}</p>
+
+  <section *ngIf="!loading && !error" class="table-card">
+    <div class="table-heading">
+      <h2>All claims</h2>
+      <span>{{ claims.length }} records</span>
+    </div>
+    <div class="table-tools">
+      <label class="search-box">
+        <span>Search claim number</span>
+        <input type="search" name="searchClaimNumber" [(ngModel)]="searchClaimNumber"
+          placeholder="e.g. CLM-DEMO-001" autocomplete="off">
+      </label>
+      <span class="result-count">Showing {{ filteredClaims.length }} of {{ claims.length }}</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Claim number</th>
+            <th>Claim</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Expiry</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let claim of filteredClaims" class="claim-row" tabindex="0"
+            (click)="openClaim(claim)" (keydown.enter)="openClaim(claim)"
+            [class.selected-row]="selectedClaim?.id === claim.id">
+            <td class="claim-number">{{ claim.claimNumber }}</td>
+            <td>
+              <strong>{{ claim.title }}</strong>
+              <span class="description">{{ claim.description }}</span>
+            </td>
+            <td><span class="status-pill">{{ claim.status.replace('_', ' ') }}</span></td>
+            <td>{{ claim.createdAt ? (claim.createdAt | date:'mediumDate') : '—' }}</td>
+            <td>
+              <strong>{{ claim.expiresAt ? (claim.expiresAt | date:'mediumDate') : '—' }}</strong>
+              <span class="expiry-pill" [ngClass]="expiryClass(claim.expiresAt)">
+                {{ expiryLabel(claim.expiresAt) }}
+              </span>
+            </td>
+          </tr>
+          <tr *ngIf="filteredClaims.length === 0">
+            <td colspan="5" class="empty-state">
+              {{ claims.length === 0 ? 'No claims found.' : 'No claim numbers match this search.' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div *ngIf="showAddModal" class="modal-backdrop" (click)="closeAddClaim()">
+    <section class="details-modal add-claim-modal" role="dialog" aria-modal="true"
+      aria-labelledby="add-claim-title" (click)="$event.stopPropagation()">
+      <header class="details-heading">
+        <div>
+          <p class="eyebrow">NEW RECORD</p>
+          <h2 id="add-claim-title">Add claim</h2>
+        </div>
+        <button type="button" class="close-button" (click)="closeAddClaim()">Close</button>
+      </header>
+      <form class="claim-form" #claimForm="ngForm" (ngSubmit)="submitClaim()">
+        <div class="form-grid">
+          <label>Claim number
+            <input name="claimNumber" [(ngModel)]="newClaim.claimNumber" required maxlength="50"
+              placeholder="CLM-2026-011">
+          </label>
+          <label>Title
+            <input name="title" [(ngModel)]="newClaim.title" required maxlength="255"
+              placeholder="Claim title">
+          </label>
+          <label>Status
+            <select name="status" [(ngModel)]="newClaim.status" required>
+              <option value="NEW">New</option>
+              <option value="IN_PROGRESS">In progress</option>
+              <option value="RESOLVED">Resolved</option>
+              <option value="REJECTED">Rejected</option>
+              <option value="CLOSED">Closed</option>
+            </select>
+          </label>
+          <label>Expiry date
+            <input type="date" name="expiresAt" [(ngModel)]="newClaim.expiresAt">
+          </label>
+          <label class="form-description">Description
+            <textarea name="description" [(ngModel)]="newClaim.description" rows="4"
+              placeholder="Add claim details"></textarea>
+          </label>
+        </div>
+        <p *ngIf="addError" class="message error-message">{{ addError }}</p>
+        <div class="form-actions">
+          <button type="button" class="close-button" (click)="closeAddClaim()">Cancel</button>
+          <button type="submit" class="add-button" [disabled]="claimForm.invalid || savingClaim">
+            {{ savingClaim ? 'Saving…' : 'Save claim' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div *ngIf="selectedClaim as selected" class="modal-backdrop" (click)="closeDetails()">
+    <section class="details-modal" role="dialog" aria-modal="true"
+      aria-labelledby="claim-details-title" (click)="$event.stopPropagation()">
+      <header class="details-heading">
+        <div>
+          <p class="eyebrow">CLAIM DETAILS</p>
+          <h2 id="claim-details-title">{{ selected.claimNumber }} · {{ selected.title }}</h2>
+        </div>
+        <button type="button" class="close-button" (click)="closeDetails()">Close</button>
+      </header>
+      <div class="claim-overview">
+        <div><span>Status</span><strong>{{ selected.status.replace('_', ' ') }}</strong></div>
+        <div><span>Created</span><strong>{{ selected.createdAt ? (selected.createdAt | date:'medium') : '—' }}</strong></div>
+        <div><span>Expires</span><strong>{{ selected.expiresAt ? (selected.expiresAt | date:'mediumDate') : '—' }}</strong></div>
+        <div class="overview-description">
+          <span>Description</span>
+          <strong>{{ selected.description || 'No description provided.' }}</strong>
+        </div>
+      </div>
+      <p *ngIf="detailsLoading" class="message">Loading claim notes and documents…</p>
+      <p *ngIf="detailsError" class="message error-message">{{ detailsError }}</p>
+
+      <div *ngIf="!detailsLoading && !detailsError" class="detail-grid">
+        <section class="detail-section">
+          <div class="section-heading">
+            <h3>Claim notes</h3>
+            <span>{{ notes.length }}</span>
+          </div>
+          <div class="table-scroll" *ngIf="notes.length; else noNotes">
+            <table class="detail-table">
+              <thead><tr><th>Date</th><th>Note</th><th>Author</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let note of notes">
+                  <td class="date-cell">{{ note.createdAt | date:'medium' }}</td>
+                  <td>{{ note.note }}</td>
+                  <td>{{ note.createdBy ? ('User ' + note.createdBy) : 'System' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ng-template #noNotes>
+            <p class="empty-detail">No notes have been added to this claim.</p>
+          </ng-template>
+        </section>
+
+        <section class="detail-section">
+          <div class="section-heading">
+            <h3>Documents</h3>
+            <span>{{ documents.length }}</span>
+          </div>
+          <div class="table-scroll" *ngIf="documents.length; else noDocuments">
+            <table class="detail-table">
+              <thead><tr><th>File name</th><th>Uploaded</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let document of documents">
+                  <td class="document-name">{{ document.fileName }}</td>
+                  <td>{{ document.uploadedAt | date:'medium' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ng-template #noDocuments>
+            <p class="empty-detail">No documents have been attached to this claim.</p>
+          </ng-template>
+        </section>
+      </div>
+    </section>
+  </div>
+</main>
