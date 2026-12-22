@@ -4,6 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { Claim, ClaimDocument, ClaimNote, ClaimService, ClaimStatus } from './claim.service';
 import { forkJoin, Observable } from 'rxjs';
 
+interface ClaimTrendPoint { day: number; x: number; y: number; value: number; }
+interface ClaimTrendSeries { label: string; color: string; path: string; points: ClaimTrendPoint[]; }
+
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -164,6 +167,89 @@ export class AppComponent implements OnInit {
     this.notes = [];
     this.documents = [];
     this.detailsError = '';
+  }
+  get currentMonthLabel(): string {
+    return new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(new Date());
+  }
+
+  get chartSeries(): ClaimTrendSeries[] {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = today.getMonth() + 1;
+    const lastDay = today.getDate();
+    const eventDays = { expired: [] as number[], inProgress: [] as number[], new: [] as number[] };
+
+    for (const claim of this.claims) {
+      const created = this.localDateParts(claim.createdAt);
+      if (created && created.year === year && created.month === month) {
+        if (claim.status === 'NEW') eventDays.new.push(created.day);
+        if (claim.status === 'IN_PROGRESS') eventDays.inProgress.push(created.day);
+      }
+
+      const expiry = this.localDateParts(claim.expiresAt);
+      if (expiry && expiry.year === year && expiry.month === month && expiry.day < lastDay) {
+        eventDays.expired.push(expiry.day);
+      }
+    }
+
+    const seriesDefinitions = [
+      { key: 'expired' as const, label: 'Expired', color: '#c43838' },
+      { key: 'inProgress' as const, label: 'In progress', color: '#3478bd' },
+      { key: 'new' as const, label: 'New', color: '#28845e' },
+    ];
+    const cumulativeValues = seriesDefinitions.map((definition) => {
+      let runningTotal = 0;
+      return Array.from({ length: lastDay }, (_, index) => {
+        const day = index + 1;
+        runningTotal += eventDays[definition.key].filter((eventDay) => eventDay === day).length;
+        return { day, value: runningTotal };
+      });
+    });
+    const scaleMaximum = Math.max(1, ...cumulativeValues.flatMap((values) => values.map((point) => point.value)));
+
+    return seriesDefinitions.map((definition, index) => {
+      const points = cumulativeValues[index].map(({ day, value }) => ({
+        day,
+        value,
+        x: this.chartX(day),
+        y: 194 - (value / scaleMaximum) * 165,
+      }));
+      return {
+        ...definition,
+        points,
+        path: points.map((point) => `${point.x},${point.y}`).join(' '),
+      };
+    });
+  }
+
+  get chartScaleMaximum(): number {
+    return Math.max(1, ...this.chartSeries.flatMap((series) => series.points.map((point) => point.value)));
+  }
+
+  get chartTicks(): number[] {
+    const maximum = this.chartScaleMaximum;
+    return [...new Set([0, Math.ceil(maximum / 3), Math.ceil((maximum * 2) / 3), maximum])];
+  }
+
+  get chartDayLabels(): number[] {
+    const todayDay = new Date().getDate();
+    return [...new Set([1, 7, 14, 21, 28, todayDay].filter((day) => day <= todayDay))];
+  }
+
+  chartX(day: number): number {
+    const todayDay = new Date().getDate();
+    return todayDay <= 1 ? 52 : 52 + ((day - 1) / (todayDay - 1)) * 826;
+  }
+
+  chartY(value: number): number {
+    return 194 - (value / this.chartScaleMaximum) * 165;
+  }
+
+  private localDateParts(value?: string): { year: number; month: number; day: number } | null {
+    if (!value) return null;
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+    if (!match) return null;
+    return { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
   }
   get expiredCount(): number {
     return this.claims.filter((claim) => this.daysUntilExpiry(claim.expiresAt) < 0).length;

@@ -17,6 +17,39 @@
     <div class="summary-card later-card"><span>Long term</span><strong>{{ longTermCount }}</strong></div>
   </section>
 
+  <section *ngIf="!loading && !error" class="chart-card" aria-labelledby="monthly-chart-title">
+    <div class="chart-heading">
+      <div>
+        <h2 id="monthly-chart-title">Claims trend · {{ currentMonthLabel }}</h2>
+        <p>Month to date: new and in-progress claims created, and claims whose expiry date has passed.</p>
+      </div>
+      <div class="chart-legend" aria-label="Chart legend">
+        <span><i class="legend-dot expired-dot"></i>Expired</span>
+        <span><i class="legend-dot progress-dot"></i>In progress</span>
+        <span><i class="legend-dot new-dot"></i>New</span>
+      </div>
+    </div>
+    <div class="chart-scroll">
+      <svg id="monthly-trend-chart" viewBox="0 0 900 250" role="img"
+        [attr.aria-label]="'Daily claim counts for ' + currentMonthLabel">
+        <g *ngFor="let tick of chartTicks">
+          <line x1="52" x2="878" [attr.y1]="chartY(tick)" [attr.y2]="chartY(tick)" class="chart-grid-line"></line>
+          <text x="42" [attr.y]="chartY(tick) + 4" text-anchor="end" class="chart-axis-label">{{ tick }}</text>
+        </g>
+        <g *ngFor="let day of chartDayLabels">
+          <text [attr.x]="chartX(day)" y="226" text-anchor="middle" class="chart-axis-label">{{ day }}</text>
+        </g>
+        <polyline *ngFor="let series of chartSeries" [attr.points]="series.path"
+          [attr.stroke]="series.color" class="chart-line"></polyline>
+        <g *ngFor="let series of chartSeries">
+          <circle *ngFor="let point of series.points" [attr.cx]="point.x" [attr.cy]="point.y"
+            r="3.5" [attr.fill]="series.color" class="chart-point">
+            <title>{{ series.label }}: {{ point.value }} by day {{ point.day }}</title>
+          </circle>
+        </g>
+      </svg>
+    </div>
+  </section>
   <p *ngIf="loading" class="message">Loading claims…</p>
   <p *ngIf="error" class="message error-message">{{ error }}</p>
 
