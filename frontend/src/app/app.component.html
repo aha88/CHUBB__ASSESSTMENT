@@ -109,6 +109,15 @@
             <textarea name="description" [(ngModel)]="newClaim.description" rows="4"
               placeholder="Add claim details"></textarea>
           </label>
+          <label class="form-description">Initial claim note <span class="optional-label">Optional</span>
+            <textarea name="initialNote" [(ngModel)]="initialNote" rows="3"
+              placeholder="Add an initial note for the claim"></textarea>
+          </label>
+          <label class="form-description">Attach documents <span class="optional-label">Optional · up to 10 MB each</span>
+            <input type="file" name="documents" multiple (change)="onFilesSelected($event)"
+              accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx,.xls,.xlsx">
+            <span class="file-list" *ngIf="selectedFiles.length">{{ selectedFiles.length }} file(s): {{ selectedFileNames }}</span>
+          </label>
         </div>
         <p *ngIf="addError" class="message error-message">{{ addError }}</p>
         <div class="form-actions">

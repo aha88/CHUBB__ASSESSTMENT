@@ -49,6 +49,15 @@ export class ClaimService {
     return this.http.get<ClaimDocument[]>(`${this.baseUrl}/${claimId}/documents`);
   }
 
+  addNote(claimId: number, note: string): Observable<ClaimNote> {
+    return this.http.post<ClaimNote>(`${this.baseUrl}/${claimId}/notes`, { note });
+  }
+
+  uploadDocument(claimId: number, file: File): Observable<ClaimDocument> {
+    const formData = new FormData();
+    formData.append('file', file, file.name);
+    return this.http.post<ClaimDocument>(`${this.baseUrl}/${claimId}/documents`, formData);
+  }
   createClaim(claim: Claim): Observable<Claim> {
     return this.http.post<Claim>(this.baseUrl, claim);
   }

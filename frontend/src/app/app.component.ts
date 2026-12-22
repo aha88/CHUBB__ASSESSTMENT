@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Claim, ClaimDocument, ClaimNote, ClaimService, ClaimStatus } from './claim.service';
-import { forkJoin } from 'rxjs';
+import { forkJoin, Observable } from 'rxjs';
 
 @Component({
   selector: 'app-root',
@@ -19,6 +19,9 @@ export class AppComponent implements OnInit {
   showAddModal = false;
   savingClaim = false;
   addError = '';
+  submissionNotice = '';
+  initialNote = '';
+  selectedFiles: File[] = [];
   newClaim: Claim = this.emptyClaim();
   selectedClaim: Claim | null = null;
   notes: ClaimNote[] = [];
@@ -68,6 +71,7 @@ export class AppComponent implements OnInit {
   submitClaim(): void {
     this.savingClaim = true;
     this.addError = '';
+    this.submissionNotice = '';
     const payload: Claim = {
       ...this.newClaim,
       expiresAt: this.newClaim.expiresAt || undefined,
@@ -75,9 +79,23 @@ export class AppComponent implements OnInit {
     this.claimService.createClaim(payload).subscribe({
       next: (claim) => {
         this.claims = [claim, ...this.claims];
-        this.savingClaim = false;
-        this.showAddModal = false;
-        this.newClaim = this.emptyClaim();
+        const relatedSaves: Observable<unknown>[] = [];
+        const noteText = this.initialNote.trim();
+        if (noteText) relatedSaves.push(this.claimService.addNote(claim.id!, noteText));
+        for (const file of this.selectedFiles) {
+          relatedSaves.push(this.claimService.uploadDocument(claim.id!, file));
+        }
+        if (relatedSaves.length === 0) {
+          this.finishClaimSubmission();
+          return;
+        }
+        forkJoin(relatedSaves).subscribe({
+          next: () => this.finishClaimSubmission(),
+          error: () => {
+            this.finishClaimSubmission();
+            this.submissionNotice = 'Claim saved, but the note or one or more documents could not be saved. Open the claim to check its details.';
+          },
+        });
       },
       error: () => {
         this.addError = 'Could not save this claim. Check the claim number and try again.';
@@ -86,6 +104,31 @@ export class AppComponent implements OnInit {
     });
   }
 
+  onFilesSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    const oversizedFile = files.find((file) => file.size > 10 * 1024 * 1024);
+    if (oversizedFile) {
+      this.selectedFiles = [];
+      this.addError = `${oversizedFile.name} is larger than the 10 MB limit.`;
+      input.value = '';
+      return;
+    }
+    this.selectedFiles = files;
+    this.addError = '';
+  }
+
+  get selectedFileNames(): string {
+    return this.selectedFiles.map((file) => file.name).join(', ');
+  }
+
+  private finishClaimSubmission(): void {
+    this.savingClaim = false;
+    this.showAddModal = false;
+    this.newClaim = this.emptyClaim();
+    this.initialNote = '';
+    this.selectedFiles = [];
+  }
   private emptyClaim(): Claim {
     return { claimNumber: '', title: '', description: '', status: 'NEW', expiresAt: '' };
   }
